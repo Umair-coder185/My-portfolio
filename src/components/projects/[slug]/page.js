@@ -1,135 +1,165 @@
-import Image from "next/image"
-import { notFound } from "next/navigation"
 
-const projects = [
-  {
-    slug: "saas-dashboard",
-    title: "SaaS Dashboard",
-    description: "A scalable analytics dashboard for modern businesses.",
-    image: "/projects/saas-1.png",
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Nav from "@/components/Nav";
+import Footer from "@/components/Footer";
+import { projects, getProject } from "@/lib/projects";
 
-    metrics: [
-      { label: "Performance", value: "95+" },
-      { label: "Load Time", value: "1.2s" },
-      { label: "User Efficiency", value: "+40%" },
-    ],
+export function generateStaticParams() {
+  return projects.map((project) => ({
+    slug: project.slug,
+  }));
+}
 
-    problem:
-      "Businesses struggled to manage analytics and user roles in one place, leading to inefficiencies.",
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const project = getProject(slug);
 
-    solution:
-      "Developed a centralized dashboard with role-based access, optimized queries, and modern UI for better usability.",
+  if (!project) {
+    return { title: "Project Not Found" };
+  }
 
-    tech: ["Next.js", "Node.js", "Tailwind"],
+  return {
+    title: `${project.name} — Case Study`,
+    description: project.description,
+  };
+}
 
-    gallery: [
-      "/projects/saas-2.png",
-      "/projects/saas-1.png",
-    ],
-  },
-]
+export default async function ProjectPage({ params }) {
+  const { slug } = await params;
+  const project = getProject(slug);
 
-export default function ProjectPage({ params }) {
-  const project = projects.find((p) => p.slug === params.slug)
-
-  if (!project) return notFound()
+  if (!project) {
+    notFound();
+  }
 
   return (
-    <section className="px-6 py-20">
-      <div className="max-w-4xl mx-auto">
+    <>
+      <Nav />
 
-        {/* Title */}
-        <h1 className="text-3xl md:text-5xl font-semibold">
-          {project.title}
-        </h1>
+      <main className="case-page">
+        <section className="case-hero shell">
+          <Link href="/#work" className="back-link">
+            ← Back to selected work
+          </Link>
 
-        {/* Description */}
-        <p className="mt-4 text-gray-600">
-          {project.description}
-        </p>
+          <div className="case-heading">
+            <div>
+              <span className="section-kicker">
+                / PROJECT {project.number} — CASE STUDY
+              </span>
 
-        {/* Hero Image */}
-        <div className="relative w-full h-64 md:h-96 mt-10 rounded-xl overflow-hidden">
-          <Image
-            src={project.image}
-            alt={project.title}
-            fill
-            className="object-cover"
-          />
-        </div>
+              <h1>{project.name}<span className="accent-dot">.</span></h1>
 
-        {/* Metrics */}
-        <div className="grid grid-cols-3 gap-6 mt-10 text-center">
-          {project.metrics.map((item, i) => (
-            <div key={i}>
-              <h3 className="text-2xl font-semibold text-indigo-600">
-                {item.value}
-              </h3>
-              <p className="text-gray-500 text-sm">{item.label}</p>
+              <p>{project.longDescription}</p>
             </div>
-          ))}
-        </div>
 
-        {/* Problem */}
-        <div className="mt-12">
-          <h2 className="text-xl font-semibold">Problem</h2>
-          <p className="text-gray-600 mt-2 leading-relaxed">
-            {project.problem}
-          </p>
-        </div>
+            <div className="case-actions">
+              {project.url && (
+                <a
+                  className="button button-primary"
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit Live Website ↗
+                </a>
+              )}
 
-        {/* Solution */}
-        <div className="mt-10">
-          <h2 className="text-xl font-semibold">Solution</h2>
-          <p className="text-gray-600 mt-2 leading-relaxed">
-            {project.solution}
-          </p>
-        </div>
-
-        {/* Tech Stack */}
-        <div className="mt-10 flex flex-wrap gap-2">
-          {project.tech.map((t, i) => (
-            <span
-              key={i}
-              className="px-3 py-1 bg-gray-100 rounded-full text-sm"
-            >
-              {t}
-            </span>
-          ))}
-        </div>
-
-        {/* Gallery */}
-        <div className="mt-12 grid sm:grid-cols-2 gap-6">
-          {project.gallery.map((img, i) => (
-            <div key={i} className="relative h-48 rounded-xl overflow-hidden">
-              <Image
-                src={img}
-                alt="Project Image"
-                fill
-                className="object-cover"
-              />
+              <a
+                className="button button-outline"
+                href={project.github}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View GitHub ↗
+              </a>
             </div>
-          ))}
-        </div>
+          </div>
 
-        {/* Links */}
-        <div className="mt-12 flex gap-4">
-          <a
-            href="#"
-            className="px-6 py-3 bg-black text-white rounded-lg"
-          >
-            Live Project
-          </a>
+          <div className={`case-banner art-${project.color}`}>
+            <div className="case-banner-inner">
+              <span>PROJECT / {project.number}</span>
+              <strong>{project.name}</strong>
+              <small>{project.kind}</small>
+            </div>
+          </div>
 
-          <a
-            href="#"
-            className="px-6 py-3 border border-gray-300 rounded-lg"
-          >
-            View Code
-          </a>
-        </div>
+          <div className="case-meta">
+            <div>
+              <span>PROJECT TYPE</span>
+              <strong>{project.kind}</strong>
+            </div>
+            <div>
+              <span>STATUS</span>
+              <strong>{project.url ? "Live Website" : "Development Project"}</strong>
+            </div>
+            <div>
+              <span>TECHNOLOGIES</span>
+              <strong>{project.stack.slice(0, 3).join(" · ")}</strong>
+            </div>
+          </div>
+        </section>
 
-      </div>
-    </section>
-  )
+        <section className="case-content section shell">
+          <div className="case-content-main">
+            <div className="case-block">
+              <span className="section-kicker">
+                / 01 — THE CHALLENGE
+              </span>
+              <h2>Understanding the problem.</h2>
+              <p>{project.challenge}</p>
+            </div>
+
+            <div className="case-block">
+              <span className="section-kicker">
+                / 02 — THE SOLUTION
+              </span>
+              <h2>Building the solution.</h2>
+              <p>{project.solution}</p>
+            </div>
+
+            <div className="case-block">
+              <span className="section-kicker">
+                / 03 — THE OUTCOME
+              </span>
+              <h2>From idea to implementation.</h2>
+              <p>{project.outcome}</p>
+            </div>
+          </div>
+
+          <aside className="case-sidebar">
+            <h3>Project Highlights</h3>
+            <ul>
+              {project.highlights.map((highlight) => (
+                <li key={highlight}>
+                  <span aria-hidden="true">↗</span>
+                  {highlight}
+                </li>
+              ))}
+            </ul>
+
+            <h3>Technology Stack</h3>
+            <div className="tags">
+              {project.stack.map((tech) => (
+                <span key={tech}>{tech}</span>
+              ))}
+            </div>
+          </aside>
+        </section>
+
+        <section className="case-next shell">
+          <span className="section-kicker">
+            / KEEP EXPLORING
+          </span>
+          <h2>Explore more <em>work.</em></h2>
+          <Link href="/#work" className="button button-primary">
+            All Projects ↗
+          </Link>
+        </section>
+      </main>
+
+      <Footer />
+    </>
+  );
 }
